@@ -1,6 +1,6 @@
 cask "heatpilot" do
-  version "1.2.1"
-  sha256 "13d0b52471f842d29b3be9697dfdd16241da1e479ba46ba95bcb505ef69be0a1"
+  version "1.3.0"
+  sha256 "a504c0cd71cb5c8e903b360fb6c1d4dc558576f5fe42e6a3590c8163d68e5b89"
 
   url "https://github.com/AgentC-Consulting/heatpilot/releases/download/v#{version}/HeatPilot-Installer.dmg"
   name "HeatPilot"
