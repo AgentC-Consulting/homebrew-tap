@@ -4,7 +4,7 @@ Homebrew cask distribution for AgentC Consulting apps.
 
 ## Scribe
 
-Free, on-device dictation for macOS (Apple Silicon, macOS 13+):
+Free, on-device dictation for macOS (Apple Silicon, macOS 26+):
 
 ```
 brew tap agentc-consulting/tap
