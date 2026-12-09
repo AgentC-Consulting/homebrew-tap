@@ -1,0 +1,32 @@
+name: Casks are current
+
+# Each cask installs its repository's latest release: the same version, the
+# sha256 in that release's SHA256SUMS, and the version its appcast offers.
+# This repository changes at every product release, so its daily schedule
+# keeps running when a product repository is quiet; HeatPilot and
+# scribe-app keep their own daily checks as a second line. Release order and
+# how to rerun a cask pull request: the top of scripts/casks_are_current.sh.
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [Casks/**, scripts/casks_are_current.sh, .github/workflows/casks-are-current.yml]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  casks-are-current:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Each cask installs the latest release
+        run: bash scripts/casks_are_current.sh
