@@ -5,8 +5,15 @@
 #     the cask downloads;
 #   - when that release has an appcast.xml (the feed installed copies update
 #     from), its newest sparkle:shortVersionString is the cask's version.
-# Reports every mismatch, then exits 1 if there was one. Needs gh, signed in
-# or with GH_TOKEN set.
+# Reports every mismatch, then exits 1 if there was one. A GitHub call that
+# fails counts as a mismatch. Needs gh, signed in or with GH_TOKEN set.
+#
+# At a release: publish the product's GitHub release first, then open the cask
+# pull request here, so the check on that pull request sees the new release.
+# A cask pull request opened before its release is published fails until the
+# check runs again: rerun it with `gh run rerun <run id> -R
+# AgentC-Consulting/homebrew-tap` once the release is published. The daily run
+# and every push to main check all casks again.
 #
 #   bash scripts/casks_are_current.sh [Casks/name.rb ...]
 set -uo pipefail
@@ -50,7 +57,10 @@ for cask in "$@"; do
     fail "$name" "$latest of $repo has no readable SHA256SUMS"
   fi
 
-  assets=$(gh release view "$latest" -R "$repo" --json assets --jq '.assets[].name') || assets=""
+  if ! assets=$(gh release view "$latest" -R "$repo" --json assets --jq '.assets[].name'); then
+    fail "$name" "could not list the assets of $latest of $repo"
+    continue
+  fi
   if printf '%s\n' "$assets" | grep -qx 'appcast.xml'; then
     if gh release download "$latest" -R "$repo" --pattern appcast.xml --output "$work/$name.appcast" 2>/dev/null; then
       offered=$(sed -n 's:.*<sparkle\:shortVersionString>\(.*\)</sparkle\:shortVersionString>.*:\1:p' "$work/$name.appcast" | head -n 1)
